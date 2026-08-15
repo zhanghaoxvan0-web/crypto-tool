@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>加密投研工具箱</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0d1117;color:#e6edf3;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+.wrap{max-width:640px;margin:0 auto;padding:12px}
+h1{font-size:18px;padding:12px 0 4px;text-align:center}
+.sub{color:#8b949e;font-size:12px;text-align:center}
+nav{position:sticky;top:0;background:#0d1117;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 0;z-index:9}
+nav button{background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:8px 0;font-size:13px}
+nav button.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
+section{display:none}
+section.on{display:block}
+.card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px;margin-top:10px}
+label{display:block;color:#8b949e;font-size:12px;margin:8px 0 4px}
+input,select{width:100%;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:8px;font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.oc{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px}
+.oc b{display:block;color:#8b949e;font-size:11px;font-weight:400}
+.oc span{font-size:14px;font-weight:700;word-break:break-all;overflow-wrap:anywhere}
+.oc.full span{font-size:12px}
+.tip{background:#1c2333;border:1px solid #30363d;border-radius:8px;padding:8px 10px;margin-top:10px;color:#c9d1d9;font-size:12px;line-height:1.7}
+.warn{color:#d29922;font-size:12px;margin-top:8px}
+.mr{display:flex;justify-content:space-between;align-items:center;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 10px;margin-top:8px}
+.mn b{font-size:14px}
+.mn small{color:#8b949e;margin-left:4px}
+.mn .mcap{display:block;color:#8b949e;font-size:11px;margin-top:2px}
+.mp{text-align:right}
+.mp .usd{font-size:14px;font-weight:700}
+.mp .cny{color:#8b949e;font-size:12px;margin-left:4px}
+.up{color:#f85149}.down{color:#3fb950}
+.chg{display:block;font-size:12px;margin-top:2px}
+.btn{width:100%;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:9px;font-size:14px;margin-top:10px}
+.btn:active{background:#1f6feb}
+.pm{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 10px;margin-top:8px}
+.pm .pt{font-size:13px;line-height:1.4}
+.pm .pmd{color:#8b949e;font-size:12px;margin-top:4px}
+footer{color:#8b949e;font-size:11px;text-align:center;padding:16px 0 24px;line-height:1.6}
+h2{font-size:15px}
+.sec-t{color:#8b949e;font-size:12px;margin:2px 0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>加密投研工具箱</h1>
+<div class="sub">定投 · 利率 · 行情 · 预测市场</div>
+<nav>
+<button class="on" data-t="p1">定投测算</button>
+<button data-t="p2">利率测算</button>
+<button data-t="p3">Meme行情</button>
+<button data-t="p4">预测市场</button>
+</nav>
+
+<section id="p1" class="on">
+<div class="card">
+<h2>定投测算</h2>
+<div class="sec-t">按月复利估算，结果仅供参考</div>
+<div class="row2">
+<div><label>币种</label><input id="coin" value="BTC" placeholder="如 BTC/ETH"></div>
+<div><label>每期金额(元)</label><input id="amt" type="number" value="1000" min="0"></div>
+</div>
+<div class="row2">
+<div><label>定投周期</label><select id="freq"><option value="m">每月</option><option value="w">每周</option></select></div>
+<div><label>年化收益率(%)</label><input id="rate" type="number" value="15" min="0"></div>
+</div>
+<div><label>定投年限</label><input id="yrs" type="number" value="5" min="1"></div>
+<div class="out">
+<div class="oc"><b>期末总资产(月复利)</b><span id="o-fv">-</span></div>
+<div class="oc"><b>总投入</b><span id="o-inv">-</span></div>
+<div class="oc"><b>总收益</b><span id="o-gain">-</span></div>
+<div class="oc"><b>收益率</b><span id="o-ret">-</span></div>
+<div class="oc full" style="grid-column:1/-1"><b>DCA vs 一次性(同额)</b><span id="o-cmp">-</span></div>
+</div>
+<div class="tip">定投要点：<br>1. 定投摊平成本，降低择时风险；<br>2. 坚持纪律，行情下跌时更应坚持；<br>3. 长期持有，让复利充分发挥作用。</div>
+<div class="warn">不构成投资建议</div>
+</div>
+</section>
+
+<section id="p2">
+<div class="card">
+<h2>利率测算</h2>
+<div class="sec-t">输入即算，复利/单利对比</div>
+<div class="row2">
+<div><label>本金(元)</label><input id="p" type="number" value="100000" min="0"></div>
+<div><label>年利率(%)</label><input id="rr" type="number" value="5" min="0"></div>
+</div>
+<div class="row2">
+<div><label>期限-年</label><input id="yy" type="number" value="3" min="0"></div>
+<div><label>期限-月</label><input id="mm" type="number" value="0" min="0"></div>
+</div>
+<div class="row2">
+<div><label>复利频率</label><select id="fq"><option value="1">每年</option><option value="2">每半年</option><option value="4">每季度</option><option value="12">每月</option></select></div>
+<div><label>目标终值(可选,倒推利率)</label><input id="target" type="number" placeholder="不填则跳过"></div>
+</div>
+<div class="out">
+<div class="oc"><b>复利终值</b><span id="o-fv2">-</span></div>
+<div class="oc"><b>复利利息</b><span id="o-int">-</span></div>
+<div class="oc"><b>单利利息(对比)</b><span id="o-si">-</span></div>
+<div class="oc"><b>倒推所需年利率</b><span id="o-need">-</span></div>
+</div>
+</div>
+</section>
+
+<section id="p3">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2>Meme行情</h2><span id="mtime" class="sec-t"></span>
+</div>
+<div class="sec-t">每30秒自动刷新 · 红涨绿跌</div>
+<div id="meme"></div>
+<button class="btn" id="mbtn">立即刷新</button>
+</div>
+</section>
+
+<section id="p4">
+<div class="card">
+<h2>预测市场</h2>
+<div class="sec-t">Polymarket 24h成交量 Top10</div>
+<div id="pm"></div>
+<div id="pmf" style="display:none">
+<div class="tip">预测市场暂不可用，以下为BTC历史时间线：<br>
+2013年 约 $1,150<br>
+2017年 约 $19,700<br>
+2020年 减半<br>
+2021年 约 $69,000<br>
+2024年 减半<br>
+2028年 预计减半</div>
+<div class="warn">以上仅为历史信息，仅供参考，不构成投资建议</div>
+</div>
+</div>
+</section>
+
+<footer>数据来源：CoinGecko、open.er-api.com、Polymarket<br>行情与预测数据仅供参考，不构成投资建议</footer>
+</div>
+<script>
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+ document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on');
+});
+const $=id=>document.getElementById(id);
+const nf=(x,d=2)=>x==null||isNaN(x)?'-':Number(x).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:d});
+const jf=(url,t=8000)=>{const c=new AbortController();const timer=setTimeout(()=>c.abort(),t);return fetch(url,{signal:c.signal}).finally(()=>clearTimeout(timer));};
+
+function calcDCA(){
+ const amt=parseFloat($('amt').value)||0,rate=parseFloat($('rate').value)||0,yrs=parseFloat($('yrs').value)||0;
+ const pmt=$('freq').value==='w'?amt*52/12:amt,n=Math.round(yrs*12),r=rate/100/12;
+ const fv=r>0?pmt*((Math.pow(1+r,n)-1)/r):pmt*n,inv=pmt*n,gain=fv-inv,ret=inv?gain/inv*100:0;
+ const lump=inv*Math.pow(1+r,n);
+ $('o-fv').textContent='¥'+nf(fv);
+ $('o-inv').textContent='¥'+nf(inv);
+ $('o-gain').textContent=(gain>=0?'+':'')+'¥'+nf(gain);
+ $('o-ret').textContent=(ret>=0?'+':'')+nf(ret,2)+'%';
+ $('o-cmp').textContent='DCA ¥'+nf(fv)+' vs 一次性 ¥'+nf(lump)+'（'+(fv>=lump?'DCA多':'一次性多')+' ¥'+nf(Math.abs(fv-lump))+'）';
+}
+['coin','amt','rate','yrs'].forEach(i=>$(i).oninput=calcDCA);
+$('freq').onchange=calcDCA;calcDCA();
+
+function calcRate(){
+ const p=parseFloat($('p').value)||0,r=(parseFloat($('rr').value)||0)/100,y=parseFloat($('yy').value)||0,m=parseFloat($('mm').value)||0;
+ const fq=parseInt($('fq').value),t=y+m/12;
+ const fv=p*Math.pow(1+r/fq,fq*t),it=fv-p,si=p*r*t,tg=parseFloat($('target').value)||0;
+ let need='-';
+ if(tg>0&&p>0&&t>0)need=nf((Math.pow(tg/p,1/(fq*t))-1)*fq*100,2)+'%';
+ $('o-fv2').textContent='¥'+nf(fv);
+ $('o-int').textContent='¥'+nf(it);
+ $('o-si').textContent='¥'+nf(si)+'（单利终值 ¥'+nf(p+si)+'）';
+ $('o-need').textContent=need;
+}
+['p','rr','yy','mm','target'].forEach(i=>$(i).oninput=calcRate);
+$('fq').onchange=calcRate;calcRate();
+
+const COINS=[['dogecoin','狗狗币','DOGE'],['shiba-inu','柴犬','SHIB'],['pepe','佩佩','PEPE'],['bonk','Bonk','BONK'],['dogwifcoin','狗帽币','WIF'],['floki','Floki','FLOKI']];
+let rateCny=null;
+async function loadMeme(){
+ const box=$('meme');
+ try{
+  const [p,r]=await Promise.all([jf('https://api.coingecko.com/api/v3/simple/price?ids=dogecoin,shiba-inu,pepe,bonk,dogwifcoin,floki&vs_currencies=usd,cny&include_24hr_change=true&include_market_cap=true'),jf('https://api.open.er-api.com/v6/latest/USD').catch(()=>null)]);
+  const j=await p.json();rateCny=r?(await r.json()).rates?.CNY||null:null;
+  box.innerHTML=COINS.map(([id,cn,sym])=>{
+   const d=j[id]||{};const usd=d.usd,chg=d.usd_24h_change,cap=d.usd_market_cap;
+   const cny=usd!=null&&rateCny?usd*rateCny:null;
+   return '<div class="mr"><div class="mn"><b>'+cn+'</b><small>'+sym+'</small><span class="mcap">市值 $'+(cap!=null?nf(cap,0):'-')+'</span></div><div class="mp"><span class="usd">$'+(usd!=null?nf(usd,usd<1?6:2):'-')+'</span><span class="cny">'+(cny!=null?'¥'+nf(cny,cny<1?4:2):'-')+'</span><span class="chg '+(chg!=null&&chg<0?'down':'up')+'">'+(chg!=null?(chg>=0?'+':'')+nf(chg,2)+'%':'-')+'</span></div></div>';
+  }).join('');
+  $('mtime').textContent='更新 '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+ }catch(e){box.innerHTML='<div class="tip">行情暂不可用，请检查网络后重试</div>';}
+}
+$('mbtn').onclick=loadMeme;
+loadMeme();setInterval(loadMeme,30000);
+
+async function loadPM(){
+ const box=$('pm'),fb=$('pmf');
+ try{
+  const res=await jf('https://gamma-api.polymarket.com/markets?limit=10&order=volume24hr&ascending=false');
+  const j=await res.json();const arr=j&&j.data?j.data:(Array.isArray(j)?j:[]);
+  if(!arr.length)throw 0;
+  box.innerHTML=arr.map(m=>{
+   const yes=m.outcomePrices&&m.outcomePrices[0]!=null?parseFloat(m.outcomePrices[0])*100:null;
+   const vol=m.volume24hr||m.volume24h||0;
+   const d=m.endDate?new Date(m.endDate):null;
+   return '<div class="pm"><div class="pt">'+(m.question||m.title||'-')+'</div><div class="pmd">YES '+(yes!=null?nf(yes,1)+'%':'-')+' · 24h $'+(vol?nf(vol,0):'-')+' · 截止 '+(d&&!isNaN(d)?d.toLocaleDateString('zh-CN'):'-')+'</div></div>';
+  }).join('');
+  fb.style.display='none';
+ }catch(e){box.innerHTML='';fb.style.display='block';}
+}
+loadPM();
+</script>
+</body>
+</html>
